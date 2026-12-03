@@ -1,5 +1,6 @@
 # ha-chores-card
 
+<!-- ha-marketplace:exclude-start -->
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![HACS Validation](https://github.com/juju35/ha-chores-card/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-chores-card/actions/workflows/hacs.yml)
 [![Validate](https://github.com/juju35/ha-chores-card/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-chores-card/actions/workflows/validate.yml)
@@ -7,6 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/juju35/ha-chores-card)](https://github.com/juju35/ha-chores-card/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-chores-card/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/images/icon.svg" alt="Chores Card" width="120"></p>
 
@@ -50,6 +52,7 @@ The card reads the chores of these integrations, and any `todo` list (a person's
 | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/images/grocy.png" alt="Grocy" height="16"> | [Grocy](https://github.com/custom-components/grocy) (Marketplace) | The chores of its chores sensor, their assigned user, executed from the card |
 |  | [KidsChores](https://github.com/ad-ha/kidschores-ha) / ChoreOps (Marketplace) | Each kid's points, from its points sensor (`people[].points`) |
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Via the Marketplace (recommended)
@@ -75,6 +78,7 @@ The Marketplace registers the dashboard resource for you: `/local/community/ha-c
    - URL: `/local/ha-chores-card.js`
    - Type: **JavaScript Module**
 4. Clear your browser cache and refresh
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
