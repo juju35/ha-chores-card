@@ -184,7 +184,6 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
       this._lang = lang;
       if (!this._form) {
         this._form = document.createElement("ha-form");
-        this._form.computeLabel = (s) => rcT(i18n, this._lang, `ed_${s.name}`);
         this._form.computeHelper = (s) =>
           helpers.includes(s.name) ? rcT(i18n, this._lang, `ed_${s.name}_helper`) : undefined;
         this._form.addEventListener("value-changed", (ev) => {
@@ -213,9 +212,14 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         for (const [k, auto] of Object.entries(autos)) data[k] ??= auto(h, this._config);
         return data;
       });
-      this._form.schema = rcMemo(memo, "schema", [lang, this._config, h.entities, h.devices, h.areas], () =>
-        schema(lang, h, this._config),
-      );
+      // A translated text stands for the language's translations: its file may load after a first render in English
+      // (scripts/i18n-split.mjs), and the schema (translated choices) and the labels are set again then.
+      const tr = rcT(i18n, lang, "ed_show_title");
+      const next = rcMemo(memo, "schema", [lang, tr, this._config, h.entities, h.devices, h.areas], () => schema(lang, h, this._config));
+      if (next !== this._form.schema) {
+        this._form.computeLabel = (s) => rcT(i18n, this._lang, `ed_${s.name}`);
+        this._form.schema = next;
+      }
     }
   };
 };

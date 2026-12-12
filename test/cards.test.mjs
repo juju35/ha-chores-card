@@ -244,6 +244,49 @@ test("translations: every language has every English key", () => {
   assert.equal(Object.keys(ch.CH_I18N).length, 22);
 });
 
+test("the editor sets its schema and labels again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const tables = [ch.CH_I18N, ch.RC_I18N];
+  const saved = tables.map((t) => ({ ...t.fr }));
+  for (const t of tables) for (const k of Object.keys(t.fr)) t.fr[k] = t.en[k];
+  try {
+    const ed = new (ch.customElements.get("chores-card-editor"))();
+    const config = { type: "custom:chores-card", language: "fr" };
+    const hass = makeHass();
+    ed.setConfig(config);
+    ed.hass = hass;
+    const form = ed._form;
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "show_title" }), ch.RC_I18N.en.ed_show_title);
+    for (const [i, t] of tables.entries()) Object.assign(t.fr, saved[i]);
+    // The redraw the translations loader asks for once the file is in, with the same config.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: "show_title" }), saved[1].ed_show_title);
+    // Nothing changed since: neither is set again.
+    const same = form.schema;
+    ed.hass = { ...hass };
+    assert.equal(form.schema, same);
+  } finally {
+    for (const [i, t] of tables.entries()) Object.assign(t.fr, saved[i]);
+  }
+});
+
+test("charter: no filled button — the person filters outlined, the picked one in the accent colour; 10 px tiles", async () => {
+  const card = await make("chores-card", {});
+  const css = card.shadowRoot.innerHTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+  for (const [, sel, body] of css.matchAll(/([^{}]*(?:button|\.fc|\.zoom)[^{}]*)\{([^}]*)\}/g)) {
+    // Hover tints, and the frosted buttons on the illustrated banner, keep their face (ha-* charter).
+    if (/:hover|\.banner/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.match(bg[1].trim(), /^(none|transparent)$/, `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  assert.match(css, /\.fc \{[^}]*border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+  assert.match(css, /\.fc\.on \{ border-color: color-mix\(in srgb, var\(--ch-accent\) 60%, transparent\)/);
+  for (const sel of ["box", "kp"]) assert.match(css, new RegExp(`\\.${sel} \\{[^}]*border-radius: 10px`), sel);
+});
+
 test("the editor writes only what differs from the defaults", () => {
   const ed = new (ch.customElements.get("chores-card-editor"))();
   ed.setConfig({ type: "custom:chores-card" });

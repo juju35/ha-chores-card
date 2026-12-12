@@ -368,12 +368,15 @@ class ChoresCard extends RcCard {
     .subt { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     :host([hide-title]) .head .tt { visibility: hidden; }
     .fs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .fc { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; box-sizing: border-box;
-          font-size: 13px; color: var(--primary-text-color); background: var(--secondary-background-color, rgba(127,127,127,.1)); }
-    .fc:has(.av) { padding-left: 4px; }
-    .fc.on { background: color-mix(in srgb, var(--ch-accent) 18%, transparent); color: color-mix(in srgb, var(--ch-accent) 55%, var(--primary-text-color, #212121)); font-weight: 500; }
+    /* The person filters: no filled button (ha-* charter), an outline on a see-through face, the one picked outlined in
+       the accent colour; the same 30 px height with the outline (1 px of padding less). */
+    .fc { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 9px; border-radius: 18px; box-sizing: border-box;
+          font-size: 13px; font-weight: 500; color: var(--primary-text-color); background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+    .fc:has(.av) { padding-left: 3px; }
+    .fc:hover { background: color-mix(in srgb, var(--ch-accent) 8%, transparent); border-color: color-mix(in srgb, var(--ch-accent) 40%, transparent); }
+    .fc.on { border-color: color-mix(in srgb, var(--ch-accent) 60%, transparent); color: color-mix(in srgb, var(--ch-accent) 40%, var(--primary-text-color, #212121)); }
     .fc:focus-visible, .row:focus-visible, .kp:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-    .box { margin-top: 10px; border-radius: 12px; padding: 8px 12px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+    .box { margin-top: 10px; border-radius: 10px; padding: 8px 12px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .box.late { background: color-mix(in srgb, var(--ch-late) 9%, var(--card-background-color, #fff)); }
     .bh { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 500; color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
     .late .bh { color: color-mix(in srgb, var(--ch-late) 70%, var(--primary-text-color, #212121)); }
@@ -394,7 +397,7 @@ class ChoresCard extends RcCard {
     .av.sm { width: 22px; height: 22px; font-size: 8px; }
     .none { padding: 8px 2px; font-size: 13px; color: var(--secondary-text-color); }
     .kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
-    .kp { all: unset; cursor: pointer; box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; border-radius: 12px;
+    .kp { all: unset; cursor: pointer; box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; border-radius: 10px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .kv { font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--primary-text-color); }
     .kg { margin-left: auto; min-width: 0; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

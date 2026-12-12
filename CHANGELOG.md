@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.6 - 2026-12-12
+
+### Fixes
+- Translations: a card built while its language file was loading, before being attached to the page (masonry view, cached view, cold start of the iOS app), is redrawn once the file is in instead of staying in English. A file that fails to load is fetched again (after 1, 2, 4, 8 then 16 s), and the language picked in Home Assistant is fetched as soon as the card loads, along with the page's.
+- Visual editor: option labels and choices are translated again once the language's file is in.
+- Person filters: an outline on a see-through face instead of a filled pill, the one picked outlined in the accent colour (ha-* charter), same height; overdue / today boxes and the points tiles with a 10 px radius.
+
 ## 1.0.5 - 2026-12-10
 
 ### Fixes
