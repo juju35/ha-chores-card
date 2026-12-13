@@ -501,8 +501,9 @@ class ChoresMiniCard extends rcMini(
   ChoresCard,
   "chores-mini-card",
   `
-    .mini > .badge { background: none; }
+    .mini > .badge { position: relative; background: none; }
     .ringb { width: 40px; height: 40px; }
+    .mini > .badge .ringb { position: absolute; inset: 0; pointer-events: none; }
   `,
 ) {
   getCardSize() {
@@ -518,6 +519,11 @@ class ChoresMiniCard extends rcMini(
     const L = 2 * Math.PI * 17;
     const badge = `<svg class="ringb" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="color-mix(in srgb, var(--c) 18%, transparent)" stroke-width="4"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${((L * pct) / 100).toFixed(1)} 999" transform="rotate(-90 20 20)"/></svg>${m.total ? `<span class="cnt">${m.done}/${m.total}</span>` : '<ha-icon icon="mdi:broom"></ha-icon>'}`;
     const c = this._config;
+    // `illustration: false`: the plain mini card, like the full card's plain header, the ring and the count as its badge.
+    if (c.illustration === false) {
+      this._paintMini({ level: m.state, icon: "mdi:broom", status: this._status(m), chips, cls: this._hass.themes?.darkMode ? " dk" : "", badge });
+      return;
+    }
     this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${m.state} bn${this._hass.themes?.darkMode ? " dk" : ""}">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", badge)}</ha-card>`;
     if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
