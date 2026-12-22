@@ -38,8 +38,34 @@ LISTS.plain = {
 };
 LISTS.done = Object.fromEntries(Object.entries(LISTS.overdue).map(([id, items]) => [id, items.map((i) => ({ ...i, status: "completed", due: ymd(0) }))]));
 
+// Kid 1's balance over four weeks: [days ago, hour, balance, what for]; Kid 2's only has its allowance.
+const MONEY = {
+  "input_number.kid_1_money": [
+    [28, 8, 6],
+    [25, 8, 10, "Pocket money"],
+    [22, 18, 11, "Tidy toys"],
+    [18, 8, 15, "Pocket money"],
+    [16, 17, 13.5, "Sweets"],
+    [11, 8, 17.5, "Pocket money"],
+    [9, 18, 23, "From grandma"],
+    [4, 8, 27, "Pocket money"],
+    [3, 11, 22.5, "Magazine"],
+    [1, 19, 23, "Set the table"],
+    [0, 8, 23.5, "Make bed"],
+  ],
+  "input_number.kid_2_money": [
+    [28, 8, 0],
+    [4, 8, 12, "Pocket money"],
+  ],
+};
+const at = (days, hour) => new Date(DAY[0], DAY[1], DAY[2] - days, hour).getTime() / 1000;
+const HISTORY = Object.fromEntries(Object.entries(MONEY).map(([id, l]) => [id, l.map(([d, h, v]) => ({ s: String(v), lu: at(d, h) }))]));
+const LOGBOOK = Object.fromEntries(Object.entries(MONEY).map(([id, l]) => [id, l.filter((x) => x[3]).map(([d, h, , message]) => ({ when: at(d, h), message, entity_id: id }))]));
+
 export const pageScript = () => `(() => {
   const N = ${NOW};
+  const HISTORY = ${JSON.stringify(HISTORY)};
+  const LOGBOOK = ${JSON.stringify(LOGBOOK)};
   const R = Date;
   window.Date = class extends R {
     constructor(...a) { super(...(a.length ? a : [N])); }
@@ -47,6 +73,8 @@ export const pageScript = () => `(() => {
   };
   window.__ws = async function (msg) {
     if (msg.type === "todo/item/list") return { items: (this.__lists || {})[msg.entity_id] || [] };
+    if (msg.type === "history/history_during_period") return { [msg.entity_ids[0]]: HISTORY[msg.entity_ids[0]] || [] };
+    if (msg.type === "logbook/get_events") return LOGBOOK[msg.entity_ids[0]] || [];
     return null;
   };
 })();`;
@@ -60,6 +88,20 @@ export const setup = (s) => {
   for (const id of Object.keys(lists)) states[id] = st(id, String(lists[id].filter((i) => i.status === "needs_action").length), { friendly_name: id.slice(5).replace(/_/g, " ") });
   states["sensor.kid_1_points"] = st("sensor.kid_1_points", scene === "done" ? "60" : "45", { unit_of_measurement: "pts" });
   states["sensor.kid_2_points"] = st("sensor.kid_2_points", scene === "done" ? "45" : "30", { unit_of_measurement: "pts" });
+  // `money`: the kids have a balance (a number helper), a goal and a weekly allowance instead of points.
+  if (s.money) {
+    states["input_number.kid_1_money"] = st("input_number.kid_1_money", "23.5", { min: 0, max: 500, friendly_name: "Kid 1 money" });
+    states["input_number.kid_2_money"] = st("input_number.kid_2_money", "12.0", { min: 0, max: 500, friendly_name: "Kid 2 money" });
+  }
+  const kids = s.money
+    ? [
+        { person: "person.kid_1", money: "input_number.kid_1_money", goal: "Board game", goal_amount: 35, goal_icon: "mdi:dice-multiple", allowance: 4 },
+        { person: "person.kid_2", money: "input_number.kid_2_money", goal: "Scooter", goal_amount: 60, goal_icon: "mdi:scooter", allowance: 3 },
+      ]
+    : [
+        { person: "person.kid_1", points: "sensor.kid_1_points", reward: "Cinema trip", reward_points: 60 },
+        { person: "person.kid_2", points: "sensor.kid_2_points", reward: "Screen time", reward_points: 50 },
+      ];
   const done = scene !== "overdue";
   states["sensor.water_plants"] = st("sensor.water_plants", "0", {
     friendly_name: "Water the plants",
@@ -70,6 +112,7 @@ export const setup = (s) => {
     hass: {
       language: "en",
       locale: { language: "en" },
+      config: { currency: "EUR" },
       entities: { "sensor.water_plants": { entity_id: "sensor.water_plants", platform: "chore_helper" } },
       states,
       __lists: lists,
@@ -78,9 +121,9 @@ export const setup = (s) => {
       people: [
         "person.alex",
         "person.sam",
-        { person: "person.kid_1", points: "sensor.kid_1_points", reward: "Cinema trip", reward_points: 60 },
-        { person: "person.kid_2", points: "sensor.kid_2_points", reward: "Screen time", reward_points: 50 },
+        ...kids,
       ],
+      ...(s.money ? { point_value: 0.1 } : {}),
       chores: [{ entity: "sensor.water_plants", person: "person.alex" }],
       ...s.config,
     },

@@ -5,6 +5,8 @@
 // off since the card saw it open today, see chTrack). Points: a `+N` in a to-do item
 // (`Make bed +5`) or `points` in `chores`; each kid's total comes from a sensor (KidsChores, ChoreOps, an
 // input_number) set in `people[].points`.
+import { chMoneyOf } from "./money.js";
+
 // The avatars' colours: none of the card's violet accent, nor the meal card's orange (the two often side by side).
 export const CH_COLORS = ["#4263eb", "#0ca678", "#d6336c", "#1098ad", "#e8590c", "#5c940d"];
 // A colour for an avatar: a hex colour, rgb()/hsl() or a CSS variable; anything else is left out (the palette's).
@@ -47,7 +49,7 @@ export const chInitials = (name) =>
     .join("") || "?";
 
 // The people of the card: `people` (person entities, or { person, todo, points, reward, reward_points, name }), else
-// every person of the home. A person's to-do list, when not set, is the one named after them.
+// every person of the home; chMoneyOf reads their pocket money options. A person's to-do list, when not set, is the one named after them.
 export const chPeople = (hass, config) => {
   const listed = config.people?.length ? config.people : Object.keys(hass.states || {}).filter((id) => id.startsWith("person."));
   const todos = Object.keys(hass.states || {}).filter((id) => id.startsWith("todo."));
@@ -73,6 +75,7 @@ export const chPeople = (hass, config) => {
       points: o.points || null,
       reward: o.reward || null,
       rewardPoints: Number(o.reward_points) || null,
+      ...chMoneyOf(o),
     };
   });
 };

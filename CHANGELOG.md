@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 - 2026-12-22
+
+### Features
+- Pocket money: a jar of coins per child with the balance (a number helper), the savings goal, what is missing, the next allowance and the day the goal is reached. A tap on a jar shows the balance's curve and its movements, with *Add* and *Withdraw*. New person options `money`, `goal`, `goal_amount`, `goal_icon`, `allowance`, `allowance_day`; card options `show_money`, `money_buttons`.
+- Chores that pay: with `point_value`, a chore ticked off in the card adds its points as money to its person's balance, and ticking it back takes them back.
+- Weekly allowance: an automation blueprint adds it to the balance on the chosen day.
+- Mini card: a line per child with a small jar, the goal's progress and the balance.
+
 ## 1.0.7 - 2026-12-13
 
 ### Fixes
