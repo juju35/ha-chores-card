@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as a laundry room: the broom and its bucket, the washing machine, the basket, a shelf, and a board whose boxes are ticked as the day's chores are done.
+- Overdue chores put a red sign on the board and the basket overflows; while chores are left the broom sweeps, and stars twinkle once all are done, as before.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.1.0 - 2026-12-22
 
 ### Features

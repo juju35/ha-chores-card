@@ -23,36 +23,6 @@ const CH_SVG = {
   late: "M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
 };
 
-// ── Banner ───────────────────────────────────────────────────────────────────
-// The illustrated header's room: 200 × 80, drawn to the banner's right edge. A picture on the wall, a shelf of jars,
-// the broom leaning on the wall, the laundry basket and two toys on the floor. While chores are left the broom sweeps;
-// when all are done, three stars twinkle over the basket. By night (the dark theme), darker.
-const chScene = ({ night, state, animate, money }) => {
-  const frame = night ? ["#3a3150", "#4d4370"] : ["#ffffff", "#d6cdee"];
-  const sweep =
-    animate && (state === "left" || state === "overdue")
-      ? `<animateTransform attributeName="transform" type="rotate" values="-8 38 80;8 38 80;-8 38 80" dur="${CH_LOOP}s" repeatCount="indefinite"/>`
-      : "";
-  const stars =
-    state === "done"
-      ? [
-          [118, 36],
-          [138, 26],
-          [158, 38],
-        ]
-          .map(
-            ([x, y], i) =>
-              `<path d="M${x} ${y - 5}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" fill="#ffd43b">${animate ? `<animate attributeName="opacity" values="1;.25;1" dur="${CH_LOOP}s" begin="${((i * CH_LOOP) / 3).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</path>`,
-          )
-          .join("")
-      : "";
-  return `<rect x="70" y="10" width="44" height="30" rx="3" fill="${frame[0]}" stroke="${frame[1]}"/><path d="M74 36 L86 22 L96 32 L102 26 L110 36Z" fill="${night ? "#6a5aa6" : "#b8a9e6"}"/><circle cx="102" cy="18" r="3" fill="#ffd43b"/>
-    <rect x="128" y="30" width="56" height="3" fill="${night ? "#5a4f45" : "#b9a68a"}"/><rect x="132" y="20" width="10" height="10" rx="2" fill="#9775fa"/><rect x="146" y="22" width="14" height="8" rx="2" fill="#63e6be"/><rect x="164" y="18" width="8" height="12" rx="2" fill="#ffa94d"/>
-    <g class="broom"><path d="M30 80 L44 20" stroke="${night ? "#6b4a33" : "#8a5a3b"}" stroke-width="3" stroke-linecap="round"/><path d="M24 70 L40 70 L46 80 L18 80Z" fill="#ffd43b"/><path d="M24 72 L22 80 M30 72 L29 80 M36 72 L37 80" stroke="#e0a800" stroke-width="1.2"/>${sweep}</g>
-    <path d="M140 58 h34 l-4 22 h-26z" fill="${night ? "#5a4f45" : "#e9dcc6"}" stroke="${night ? "#7a6a5a" : "#c7b291"}"/><path d="M140 62 h34" stroke="${night ? "#7a6a5a" : "#c7b291"}"/><rect x="146" y="52" width="10" height="8" rx="2" fill="#4dabf7"/><rect x="158" y="50" width="10" height="10" rx="2" fill="#f783ac"/>
-    ${money ? CH_PIGGY : '<circle cx="100" cy="74" r="6" fill="#ff922b"/><rect x="108" y="68" width="12" height="12" rx="2" fill="#51cf66"/>'}${stars}`;
-};
-
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every
 // card): on the title row, right after the title, only when the whole title and the pill's whole label fit there;
 // otherwise on its own line under the subtitle (clamped to one line). When the label is still cut there, or the text
@@ -238,7 +208,7 @@ class ChoresCard extends RcCard {
   }
 
   // The illustrated header: the badge (a broom, in the state's colour), the title and `sub` on the wall at the left,
-  // the room at the right, a 10 px wooden floor edge to edge. `badge`: the mini card's progress ring.
+  // the room at the right, a 10 px tiled floor edge to edge. `badge`: the mini card's progress ring.
   _banner(m, sub, badge = "") {
     const c = this._config;
     const nav = c.navigation_path;
@@ -250,7 +220,7 @@ class ChoresCard extends RcCard {
           <div class="badge">${badge || '<ha-icon icon="mdi:broom"></ha-icon>'}</div>
           <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div><span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span></div>${sub}</div>
         </div>
-        <svg class="room" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${chScene({ night, state: m.state, animate: this._animate(), money: this._savers(m).length > 0 })}</svg>
+        <svg class="room" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${choresRoom({ night, state: m.state, ticks: m.total ? Math.floor((m.done / m.total) * 12) : 0, money: this._savers(m).length > 0, loop: this._animate() ? CH_LOOP : 0 })}</svg>
         <div class="ground"></div>
       </div>`;
   }
@@ -261,6 +231,7 @@ class ChoresCard extends RcCard {
       const banner = row.closest(".banner");
       chPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
     }
+    fitScene(this.shadowRoot, ".trow > .title, .subt, .bpill, .rs > .r", 0.6);
   }
 
   _avatar(person, cls = "av") {
@@ -708,12 +679,12 @@ class ChoresCard extends RcCard {
     .mform .mact { justify-content: flex-end; }
     @container (max-width: 340px) { .mk { gap: 8px; padding: 10px 8px; } .mk .jar { width: 54px; } .mic { display: none; } .mv { font-size: 18px; } .mv1 { grid-template-columns: 28px minmax(0, 1fr) auto; } .mr { display: none; } }
     ha-card.dk { --ch-accent: #9775fa; --ch-late: #ff6b6b; }
-    /* Illustrated header (banner): 90 px, edge to edge, the title on the wall, the room at the right, a 10 px wooden
-       floor at the bottom. The badge's icon is in the state's colour, grey when idle, by day and night. */
+    /* Illustrated header (banner): 90 px, edge to edge, the title on the wall, the laundry room at the right, fading
+       in after the text, a 10 px tiled floor at the bottom. The badge's icon is in the state's colour, grey when idle, by day and night. */
     .banner { position: relative; display: flex; height: 90px; margin: -12px -12px 0; overflow: hidden;
-              background: linear-gradient(180deg, #f3f0fb 0%, #e7e1f7 100%);
+              background: linear-gradient(180deg, #f1ecfc 0%, #dcd3f5 100%);
               --bt: #0d2a45; --bs: #3b5b78; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); }
-    .banner.night { background: linear-gradient(180deg, #231c3a 0%, #2c2447 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
+    .banner.night { background: linear-gradient(180deg, #2a2442 0%, #383058 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
     .lvl-empty .banner { --ic: #6b7680; }
     .lvl-empty .banner.night { --ic: #a7b0b8; }
     .banner .head { position: relative; z-index: 1; flex: 1; min-width: 0; height: 80px; box-sizing: border-box;
@@ -723,9 +694,10 @@ class ChoresCard extends RcCard {
     .banner.night .badge { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
     .banner .title { color: var(--bt); }
     .banner .subt { color: var(--bs); font-size: 13px; }
-    .banner .room { position: absolute; right: 0; bottom: 10px; width: var(--sw); height: calc(80px * var(--sk, 1)); }
-    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #c49a6c 0 36px, #b88d5f 36px 72px); }
-    .banner.night .ground { background: repeating-linear-gradient(90deg, #4a3a2c 0 36px, #3f3125 36px 72px); }
+    .banner .room { position: absolute; right: 0; bottom: 10px; width: calc(230px * var(--sk, 1)); height: calc(80px * var(--sk, 1));
+                    -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
+    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(#98a4ae, #98a4ae) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #b9c2ca 0 23px, #98a4ae 23px 24px); }
+    .banner.night .ground { background: linear-gradient(#353e48, #353e48) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #4a525c 0 23px, #353e48 23px 24px); }
     /* The mini card's expand / collapse button: 24 px, frosted, 5 px from the banner's top right corner. */
     .banner .zoom { position: absolute; z-index: 2; top: 5px; right: 5px; width: 24px; height: 24px; margin: 0; color: #33506b;
                     background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter: blur(4px); }
@@ -763,8 +735,8 @@ class ChoresCard extends RcCard {
     /* The mini card: the banner alone, its readings as chips on the wall. */
     ha-card.bn { padding: 0; }
     ha-card.bn > .banner { margin: 0; --sw: min(200px, 46%); }
-    /* Narrower cards: the room is drawn smaller (75 %, 62 %, then 50 % of its height, its left part cropped). */
-    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; --sk: .75; } }
+    /* Narrower cards: less room kept for the picture beside the text, then a smaller picture (62 %, 50 %). */
+    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; } }
     @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .62; } }
     @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .5; } }
     /* The chips that do not fit wrap to a second line, hidden: never a chip cut to "R…". */
