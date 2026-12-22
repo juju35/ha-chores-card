@@ -371,7 +371,7 @@ test("ticking a chore pays its points once, ticking it back takes the money back
   assert.ok(h.calls.some((c) => c[0] === "logbook" && c[2].message === "Feed the cat"));
   await card._payChore(chore, false);
   await card._payChore(chore, false);
-  assert.deepEqual(calls(h), [10.5, 9.5]);
+  assert.deepEqual(calls(h), [10.5, 10]);
   // A chore done elsewhere was not paid by the card: ticked back, nothing is taken.
   await card._payChore(card._items.chores.find((x) => x.name === "Make bed"), false);
   assert.equal(calls(h).length, 2);
@@ -379,6 +379,39 @@ test("ticking a chore pays its points once, ticking it back takes the money back
   const plain = await make("chores-card", { people: MONEY }, free);
   await plain._payChore(chore, true);
   assert.deepEqual(calls(free), []);
+});
+
+test("chores ticked in a row all pay, one ticked back at once pays nothing, a refused tick neither", async () => {
+  const id = "input_number.kid_1";
+  const slow = () => {
+    const h = moneyHass("10");
+    // Home Assistant answers first, the state follows.
+    h.callService = async (domain, _service, data) => {
+      await new Promise((r) => setTimeout(r, 5));
+      if (domain === "input_number")
+        setTimeout(() => {
+          h.states[id] = { ...h.states[id], state: String(data.value) };
+        }, 15);
+    };
+    return h;
+  };
+  const later = () => new Promise((r) => setTimeout(r, 40));
+  const h = slow();
+  const card = await make("chores-card", { people: MONEY, point_value: 0.1 }, h);
+  const chore = card._items.chores.find((x) => x.name === "Feed the cat");
+  const others = ["b", "c"].map((key) => ({ ...chore, key }));
+  await Promise.all([chore, ...others].map((x) => card._payChore(x, true)));
+  await later();
+  assert.equal(h.states[id].state, "11.5");
+  await Promise.all([card._payChore({ ...chore, key: "d" }, true), card._payChore({ ...chore, key: "d" }, false)]);
+  await later();
+  assert.equal(h.states[id].state, "11.5");
+  // Changed elsewhere since: counted from there.
+  h.states[id] = { ...h.states[id], state: "20" };
+  await card._payChore({ ...chore, key: "e" }, true, Promise.reject(new Error("refused")));
+  await card._payChore({ ...chore, key: "f" }, true);
+  await later();
+  assert.equal(h.states[id].state, "20.5");
 });
 
 test("the jars show with a balance only; the movements and their buttons for the person picked", async () => {

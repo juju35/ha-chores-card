@@ -450,21 +450,26 @@ class ChoresCard extends RcCard {
 
   // Adds `delta` to a balance, and says what for in the logbook. Resolves to whether Home Assistant took it.
   async _move(entity, delta, reason) {
+    const written = await chMoneyMove(() => this._hass, entity, delta, (value) => this._hass.callService("input_number", "set_value", { entity_id: entity, value }));
+    if (!written) return false;
     const h = this._hass;
     const st = h.states[entity];
-    const now = Number(st?.state);
-    if (!st || !Number.isFinite(now)) return false;
-    try {
-      await h.callService("input_number", "set_value", { entity_id: entity, value: chCents(now + delta) });
-    } catch {
-      return false;
-    }
-    if (reason) rcCall(h, "logbook", "log", { name: st.attributes.friendly_name || entity, message: reason, entity_id: entity, domain: "input_number" });
+    if (reason) rcCall(h, "logbook", "log", { name: st?.attributes?.friendly_name || entity, message: reason, entity_id: entity, domain: "input_number" });
     return true;
   }
 
   // A chore ticked off here pays its money; ticked back, it takes back what this browser paid for it today, only.
-  async _payChore(x, done) {
+  // One after the other, in the order of the taps (`took`: Home Assistant's answer to the tick): a chore ticked back at
+  // once is taken back after it was paid.
+  _payChore(x, done, took = null) {
+    this._pays = Promise.all([this._pays, took]).then(
+      () => this._settleChore(x, done),
+      () => {},
+    );
+    return this._pays;
+  }
+
+  async _settleChore(x, done) {
     const person = this._items.people.find((p) => p.id === x.person);
     const today = chMidnight(Date.now());
     if (this._paid === undefined) {
@@ -572,10 +577,7 @@ class ChoresCard extends RcCard {
             : null;
     if (!call) return;
     // The chore's money follows once Home Assistant took the change (it shows its own message when it did not).
-    Promise.resolve(h.callService(...call)).then(
-      () => this._payChore(x, done),
-      () => {},
-    );
+    this._payChore(x, done, h.callService(...call));
     // An undated to-do item ticked off here is done today; ticked back, it is open again.
     if (x.kind === "todo" && x.due == null) {
       const today = chMidnight(Date.now());

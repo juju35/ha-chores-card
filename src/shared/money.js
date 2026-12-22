@@ -12,6 +12,42 @@ export const CH_MONEY_MOVES = 6;
 // A logbook entry this close to a change (ms) is what it was for.
 const CH_MONEY_NEAR = 10_000;
 
+// How long (ms) a balance just written is trusted over the state still shown, which follows a moment later.
+const CH_MONEY_TRUST = 10_000;
+
+// The balances being changed, per connection (every card of the page shares it): entity -> { tail, value, stale, at }.
+const chMoneyPending = new WeakMap();
+
+// Changes a balance after the changes before it, each counted from the last value written: two chores ticked off in a
+// row both add up, even while the state still shows the balance before them. `getHass`: the card's hass of now; `write` gets the new balance; resolves to
+// whether it was written.
+export const chMoneyMove = (getHass, entity, delta, write) => {
+  const owner = getHass().connection || getHass();
+  if (!chMoneyPending.has(owner)) chMoneyPending.set(owner, new Map());
+  const all = chMoneyPending.get(owner);
+  if (!all.has(entity)) all.set(entity, { tail: Promise.resolve(), stale: [] });
+  const q = all.get(entity);
+  const done = q.tail.then(async () => {
+    const state = getHass().states[entity]?.state;
+    const shown = Number(state);
+    if (state == null || state === "" || !Number.isFinite(shown)) return false;
+    const trusted = q.stale.includes(shown) && Date.now() - q.at < CH_MONEY_TRUST;
+    const from = trusted ? q.value : shown;
+    const value = chCents(from + delta);
+    try {
+      await write(value);
+    } catch {
+      return false;
+    }
+    q.stale = [...(trusted ? q.stale : []), shown, from].filter((v) => v !== value);
+    q.value = value;
+    q.at = Date.now();
+    return true;
+  });
+  q.tail = done;
+  return done;
+};
+
 // Two decimals, without the noise of floating-point sums.
 export const chCents = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 
