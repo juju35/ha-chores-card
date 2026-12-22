@@ -1,0 +1,77 @@
+blueprint:
+  name: Pocket money - weekly allowance
+  description: >-
+    Adds a child's weekly pocket money to their balance (a number helper), and says so in the logbook, where the
+    Chores Card reads what each movement was for.
+  domain: automation
+  author: juju35
+  source_url: https://github.com/juju35/ha-chores-card/blob/main/blueprints/automation/ha-chores-card/pocket_money.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    balance:
+      name: Balance
+      description: The number helper that holds the child's money.
+      selector:
+        entity:
+          domain: input_number
+    allowance:
+      name: Allowance
+      description: The amount added each week.
+      selector:
+        number:
+          min: 0.01
+          max: 1000
+          step: 0.01
+          mode: box
+    weekday:
+      name: Day
+      default: sat
+      selector:
+        select:
+          mode: dropdown
+          options:
+            - { label: Monday, value: mon }
+            - { label: Tuesday, value: tue }
+            - { label: Wednesday, value: wed }
+            - { label: Thursday, value: thu }
+            - { label: Friday, value: fri }
+            - { label: Saturday, value: sat }
+            - { label: Sunday, value: sun }
+    at:
+      name: Time
+      default: "08:00:00"
+      selector:
+        time:
+    label:
+      name: Label
+      description: What the card shows for this movement.
+      default: Pocket money
+      selector:
+        text:
+mode: single
+triggers:
+  - trigger: time
+    at: !input at
+conditions:
+  - condition: time
+    weekday:
+      - !input weekday
+  - condition: template
+    value_template: "{{ has_value(balance) }}"
+actions:
+  - action: input_number.set_value
+    target:
+      entity_id: !input balance
+    data:
+      value: "{{ [(states(balance) | float) + (allowance | float), state_attr(balance, 'max') | float] | min | round(2) }}"
+  - action: logbook.log
+    data:
+      name: "{{ state_attr(balance, 'friendly_name') or balance }}"
+      message: "{{ label }}"
+      entity_id: "{{ balance }}"
+      domain: input_number
+variables:
+  balance: !input balance
+  allowance: !input allowance
+  label: !input label

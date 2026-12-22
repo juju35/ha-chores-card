@@ -317,3 +317,88 @@ test("the editor writes only what differs from the defaults", () => {
   form.listeners["value-changed"]({ detail: { value: { type: "custom:chores-card", show_points: true, todo: ["todo.house"] } } });
   assert.deepEqual(json(out), { type: "custom:chores-card", todo: ["todo.house"] });
 });
+
+// ── Pocket money ──
+const MONEY = [{ person: "person.kid_1", money: "input_number.kid_1", goal: "Board game", goal_amount: 35, allowance: 4 }];
+const moneyHass = (state = "23.5", attributes = { min: 0, max: 100 }) => {
+  const h = makeHass();
+  h.states["input_number.kid_1"] = { ...h.states["sensor.kid_1_points"], entity_id: "input_number.kid_1", state, attributes };
+  return h;
+};
+
+test("amounts: comma or point, two decimals at most, never zero, negative or text", () => {
+  assert.deepEqual(["4,50", "4.5", " 1 000 ", "0", "-3", "1.234", "abc", ""].map(ch.chAmount), [4.5, 4.5, 1000, null, null, null, null, null]);
+  assert.equal(ch.chCents(0.1 + 0.2), 0.3);
+});
+
+test("a balance: the share of the goal, what is missing, and the allowance day that reaches it", () => {
+  const p = ch.chPeople(moneyHass(), { people: MONEY })[0];
+  const tuesday = new Date(2026, 11, 22, 13).getTime();
+  const v = ch.chMoneyView(p, { state: "23.5" }, tuesday);
+  assert.deepEqual([v.balance, v.missing, v.pct], [23.5, 11.5, 67]);
+  assert.equal(new Date(v.next).toDateString(), "Sat Dec 26 2026");
+  assert.equal(new Date(v.reached).toDateString(), "Sat Jan 09 2027");
+  assert.equal(ch.chMoneyView(p, { state: "34.9" }, tuesday).pct, 99, "not 100 % before the goal");
+  assert.deepEqual([ch.chMoneyView(p, { state: "40" }, tuesday).pct, ch.chMoneyView(p, { state: "40" }, tuesday).reached], [100, null]);
+  assert.equal(ch.chMoneyView(p, { state: "unavailable" }, tuesday).balance, null);
+  // On the allowance day, the next one is a week later.
+  assert.equal(new Date(ch.chAllowanceDay(6, 1, new Date(2026, 11, 26, 9).getTime())).toDateString(), "Sat Jan 02 2027");
+});
+
+test("movements: the changes of the history, named by the logbook entry written with them, restarts left out", () => {
+  const rows = [
+    { s: "10", lu: 100 },
+    { s: "14", lu: 200 },
+    { s: "unavailable", lu: 300 },
+    { s: "14", lu: 310 },
+    { s: "9.5", lu: 400 },
+  ];
+  const moves = ch.chMoves(rows, [{ when: 402, message: "Magazine" }, { when: 900, message: "Something else" }]);
+  assert.deepEqual(json(moves), [
+    { at: 400000, delta: -4.5, balance: 9.5, text: "Magazine" },
+    { at: 200000, delta: 4, balance: 14, text: null },
+  ]);
+});
+
+test("ticking a chore pays its points once, ticking it back takes the money back; never without point_value", async () => {
+  const calls = (h) => json(h.calls.filter((c) => c[0] === "input_number").map((c) => c[2].value));
+  const h = moneyHass("10");
+  const card = await make("chores-card", { people: MONEY, point_value: 0.1 }, h);
+  const chore = card._items.chores.find((x) => x.name === "Feed the cat");
+  await card._payChore(chore, true);
+  await card._payChore(chore, true);
+  assert.deepEqual(calls(h), [10.5]);
+  assert.ok(h.calls.some((c) => c[0] === "logbook" && c[2].message === "Feed the cat"));
+  await card._payChore(chore, false);
+  await card._payChore(chore, false);
+  assert.deepEqual(calls(h), [10.5, 9.5]);
+  // A chore done elsewhere was not paid by the card: ticked back, nothing is taken.
+  await card._payChore(card._items.chores.find((x) => x.name === "Make bed"), false);
+  assert.equal(calls(h).length, 2);
+  const free = moneyHass("10");
+  const plain = await make("chores-card", { people: MONEY }, free);
+  await plain._payChore(chore, true);
+  assert.deepEqual(calls(free), []);
+});
+
+test("the jars show with a balance only; the movements and their buttons for the person picked", async () => {
+  const none = await make("chores-card", CONFIG);
+  assert.ok(!none.shadowRoot.innerHTML.includes('class="jar"'));
+  const card = await make("chores-card", { people: MONEY }, moneyHass());
+  assert.ok(card.shadowRoot.innerHTML.includes('class="jar"'));
+  assert.ok(!card.shadowRoot.innerHTML.includes("Movements"));
+  card._filter = "person.kid_1";
+  card._sig = null;
+  card._render();
+  await settle();
+  assert.match(card.shadowRoot.innerHTML, /Movements[\s\S]*Withdraw/);
+  const locked = await make("chores-card", { people: MONEY, money_buttons: false }, moneyHass());
+  locked._filter = "person.kid_1";
+  locked._sig = null;
+  locked._render();
+  assert.ok(!locked.shadowRoot.innerHTML.includes("Withdraw"));
+  const off = await make("chores-card", { people: MONEY, show_money: false }, moneyHass());
+  assert.ok(!off.shadowRoot.innerHTML.includes('class="jar"'));
+  const mini = await make("chores-mini-card", { people: MONEY }, moneyHass());
+  assert.ok(mini.shadowRoot.innerHTML.includes('class="mline"'));
+});

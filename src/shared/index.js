@@ -5,6 +5,7 @@ import "./core.js";
 import "./overviews.js";
 import "./i18n/tables.js";
 import "./i18n-helpers.js";
+import "./money.js";
 import "./chores.js";
 import "./helpers.js";
 import "./base-card.js";

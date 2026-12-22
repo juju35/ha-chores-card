@@ -37,6 +37,7 @@ A Lovelace card for **household chores**: the day's chores of the whole family i
 - **Tick off with a tap**: a to-do item is completed (or reopened), a Chore Helper chore is completed, a Grocy chore is executed; the row shows it at once
 - **A filter per person**: *All*, or one person's chores and points
 - **The kids' points**: each kid's total from its points sensor, and how many are left before the reward (*15 to Cinema trip*, *Cinema trip: ready!*)
+- **Pocket money**: a jar of coins per child, with the balance, the savings goal, what is missing, the next allowance and the day the goal is reached; a tap on a jar shows the balance's curve and its movements, with *Add* and *Withdraw*. Chores can pay: a chore ticked off adds its points as money
 - **Illustrated header**: a tidy room with a picture, a shelf and the laundry basket; the broom sweeps while chores are left, three stars twinkle once everything is done; the dark theme darkens the room
 - **Mini card**: the chores done as a ring around the badge with the count inside, the state, and what is left today; its zoom button opens the full card in place
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
@@ -117,9 +118,12 @@ type: custom:chores-mini-card
 | `show_title` | boolean | `true` | Both: show the title |
 | `show_subtitle` | boolean | `true` | Both: *2 of 9 done today* under the title |
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
-| `people` | list | every person | YAML only: person entities, or `{ person, todo, points, reward, reward_points, name, color }` (`color`: a hex colour, `rgb()`, `hsl()` or `var(--…)`) |
+| `people` | list | every person | YAML only: person entities, or `{ person, todo, points, reward, reward_points, money, goal, goal_amount, goal_icon, allowance, allowance_day, name, color }` (`color`: a hex colour, `rgb()`, `hsl()` or `var(--…)`) |
 | `todo` | list | | Shared to-do lists, whose chores belong to no one in particular |
 | `chores` | list | | YAML only: Chore Helper sensors (`entity`) or Grocy chores (`grocy:<id>`) with their `person`, `points` and `name` |
+| `show_money` | boolean | `true` | Both: the pocket money of the people with a `money` helper |
+| `money_buttons` | boolean | `true` | The *Add* and *Withdraw* buttons (`false` on a dashboard the kids use) |
+| `point_value` | number | | The money of one point: a chore ticked off **in the card** pays its points times this amount to its person's balance (not set: chores pay nothing) |
 | `show_done` | boolean | `true` | The chores done today, struck through |
 | `show_points` | boolean | `true` | The kids' points and their reward |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
@@ -152,12 +156,62 @@ type: custom:chores-mini-card
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-done.gif" alt="All done animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-done-dark.gif" alt="All done animation, dark" width="400"> |
 
+### Pocket money
+
+| Every child | One child: the movements | Withdraw |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-money.png" alt="Pocket money, every child" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-money-kid.png" alt="Pocket money, one child" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-money-withdraw.png" alt="Withdraw from the balance" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-money-dark.png" alt="Pocket money, every child, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-money-kid-dark.png" alt="Pocket money, one child, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-money-withdraw-dark.png" alt="Withdraw from the balance, dark" width="400"> |
+
 ### Chores mini
 
 | Overdue | All done | Zoomed in |
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-overdue.png" alt="Mini, overdue" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-done.png" alt="Mini, all done" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-zoom.png" alt="Mini, zoomed in" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-overdue-dark.png" alt="Mini, overdue, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-done-dark.png" alt="Mini, all done, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-zoom-dark.png" alt="Mini, zoomed in, dark" width="400"> |
+
+| Mini card with pocket money | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-money.png" alt="Mini card with pocket money" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-mini-money-dark.png" alt="Mini card with pocket money, dark" width="380"> |
+
+## Pocket money
+
+A card stores nothing: each child's balance is a **number helper**, which Home Assistant keeps, backs up and lets your automations use.
+
+1. Create a helper per child: **Settings → Devices & services → Helpers → Create helper → Number**, with a minimum of `0`, a step of `0.01` and a maximum high enough (a movement beyond them is refused).
+2. Give it to the child in the card:
+
+   ```yaml
+   type: custom:chores-card
+   point_value: 0.1 # optional: a chore worth 5 points pays 0.50
+   people:
+     - person: person.kid_1
+       money: input_number.kid_1_money
+       goal: Board game
+       goal_amount: 35
+       goal_icon: mdi:dice-multiple
+       allowance: 4
+       allowance_day: saturday
+   ```
+
+3. For the weekly allowance, import the blueprint and create one automation per child. The card's `allowance` only announces the next one: the automation pays it, even with no dashboard open.
+
+   [![Import the blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjuju35%2Fha-chores-card%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fha-chores-card%2Fpocket_money.yaml)
+
+| Person option | Default | Description |
+|---|---|---|
+| `money` | | The `input_number` holding the balance |
+| `goal`, `goal_amount` | | What the child saves for, and its price |
+| `goal_icon` | `mdi:gift-outline` | The goal's icon |
+| `allowance` | | The weekly amount, to announce the next one and work out when the goal is reached |
+| `allowance_day` | `saturday` | Its day, in English (`monday` … `sunday`) |
+
+Good to know:
+
+- The movements are the helper's own history over the last 30 days, or less if your recorder keeps less (10 days by default). The balance itself is never lost.
+- What a movement was for is written in Home Assistant's logbook; without the `logbook` integration, movements show as *Added* and *Withdrawn*.
+- Only a chore ticked off in the card pays. One completed elsewhere (the to-do list, the Grocy app…) does not, and ticking a chore back takes its money back only when the same browser paid it the same day.
+- Amounts use the currency of **Settings → System → General**.
 
 ## How it works
 
