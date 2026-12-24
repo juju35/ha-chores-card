@@ -220,9 +220,15 @@ class ChoresCard extends RcCard {
           <div class="badge">${badge || '<ha-icon icon="mdi:broom"></ha-icon>'}</div>
           <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div><span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span></div>${sub}</div>
         </div>
-        <svg class="room" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${choresRoom({ night, state: m.state, ticks: m.total ? Math.floor((m.done / m.total) * 12) : 0, money: this._savers(m).length > 0, loop: this._animate() ? CH_LOOP : 0 })}</svg>
+        ${this._scene(m, night)}
         <div class="ground"></div>
       </div>`;
+  }
+
+  // The header's picture: the board, with a box per chore.
+  _scene(m, night) {
+    const look = { state: m.state, boxes: boardBoxes(m.total, m.done, m.overdue.length), money: this._savers(m).length > 0, loop: this._animate() ? CH_LOOP : 0 };
+    return bannerScene({ night, state: look, draw: (k) => choresScene(k, look) });
   }
 
   // The status pill's place, on the banner and on the classic header (see chPlacePill).
@@ -579,7 +585,7 @@ class ChoresCard extends RcCard {
     this._bindMoney(root);
   }
 
-  static styles = `
+  static styles = `${SCENE_STYLES}
     ha-card.lvl-overdue { --c: #e03131; }
     ha-card.lvl-left { --c: #7048e8; }
     ha-card.lvl-done { --c: #2f9e44; }
@@ -682,9 +688,9 @@ class ChoresCard extends RcCard {
     /* Illustrated header (banner): 90 px, edge to edge, the title on the wall, the laundry room at the right, fading
        in after the text, a 10 px tiled floor at the bottom. The badge's icon is in the state's colour, grey when idle, by day and night. */
     .banner { position: relative; display: flex; height: 90px; margin: -12px -12px 0; overflow: hidden;
-              background: linear-gradient(180deg, #f1ecfc 0%, #dcd3f5 100%);
+              background: #ece6fb;
               --bt: #0d2a45; --bs: #3b5b78; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); }
-    .banner.night { background: linear-gradient(180deg, #2a2442 0%, #383058 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
+    .banner.night { background: #262040; --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
     .lvl-empty .banner { --ic: #6b7680; }
     .lvl-empty .banner.night { --ic: #a7b0b8; }
     .banner .head { position: relative; z-index: 1; flex: 1; min-width: 0; height: 80px; box-sizing: border-box;
@@ -694,10 +700,7 @@ class ChoresCard extends RcCard {
     .banner.night .badge { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
     .banner .title { color: var(--bt); }
     .banner .subt { color: var(--bs); font-size: 13px; }
-    .banner .room { position: absolute; right: 0; bottom: 10px; width: calc(230px * var(--sk, 1)); height: calc(80px * var(--sk, 1));
-                    -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
-    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(#98a4ae, #98a4ae) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #b9c2ca 0 23px, #98a4ae 23px 24px); }
-    .banner.night .ground { background: linear-gradient(#353e48, #353e48) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #4a525c 0 23px, #353e48 23px 24px); }
+    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; }
     /* The mini card's expand / collapse button: 24 px, frosted, 5 px from the banner's top right corner. */
     .banner .zoom { position: absolute; z-index: 2; top: 5px; right: 5px; width: 24px; height: 24px; margin: 0; color: #33506b;
                     background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter: blur(4px); }
@@ -736,8 +739,8 @@ class ChoresCard extends RcCard {
     ha-card.bn { padding: 0; }
     ha-card.bn > .banner { margin: 0; --sw: min(200px, 46%); }
     /* Narrower cards: less room kept for the picture beside the text, then a smaller picture (62 %, 50 %). */
-    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; } }
-    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .62; } }
+    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; --sk: .84; } }
+    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .7; } }
     @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .5; } }
     /* The chips that do not fit wrap to a second line, hidden: never a chip cut to "R…". */
     .banner .rs { display: flex; flex-wrap: wrap; gap: 4px; height: 20px; margin: 3px 0 0 -2px; min-width: 0; overflow: hidden; }

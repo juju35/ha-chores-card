@@ -435,3 +435,12 @@ test("the jars show with a balance only; the movements and their buttons for the
   const mini = await make("chores-mini-card", { people: MONEY }, moneyHass());
   assert.ok(mini.shadowRoot.innerHTML.includes('class="mline"'));
 });
+
+test("the header's board: a box per chore, eight at most, then a share of them", () => {
+  const board = (...a) => json(ch.boardBoxes(...a)).join(" ");
+  assert.equal(board(0, 0, 0), "");
+  assert.equal(board(3, 1, 1), "done late left");
+  assert.equal(board(9, 2, 2), "done done late late left left left left");
+  assert.equal(board(40, 39, 0), "done done done done done done done left", "never full while a chore is left");
+  assert.equal(board(40, 40, 0), Array(8).fill("done").join(" "));
+});

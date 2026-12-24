@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 - 2026-12-24
+
+### Features
+
+- The header shows the board of the day's chores: a box for each, ticked once done, red when overdue, framed in red with
+  overdue chores and in green once everything is done. It was a small board in a laundry room.
+
+### Fixes
+
+- The picture fades where the text begins, so that a long title or status stays readable over it.
+
 ## 1.2.0 - 2026-12-22
 
 ### Features

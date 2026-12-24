@@ -110,7 +110,7 @@ export const load = ({ now } = {}) => {
   const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RcCard, RC_I18N, CH_I18N, rcLang, rcPluralKey, chCollect, chTrack, chSince, chPeople, chAmount, chCents, chMoneyView, chAllowanceDay, chMoves, customElements, window,
+    ({ RcCard, boardBoxes, RC_I18N, CH_I18N, rcLang, rcPluralKey, chCollect, chTrack, chSince, chPeople, chAmount, chCents, chMoneyView, chAllowanceDay, chMoves, customElements, window,
        cards: Object.fromEntries(${JSON.stringify([...cards, "chores-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );

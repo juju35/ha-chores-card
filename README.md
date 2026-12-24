@@ -38,7 +38,7 @@ A Lovelace card for **household chores**: the day's chores of the whole family i
 - **A filter per person**: *All*, or one person's chores and points
 - **The kids' points**: each kid's total from its points sensor, and how many are left before the reward (*15 to Cinema trip*, *Cinema trip: ready!*)
 - **Pocket money**: a jar of coins per child, with the balance, the savings goal, what is missing, the next allowance and the day the goal is reached; a tap on a jar shows the balance's curve and its movements, with *Add* and *Withdraw*. Chores can pay: a chore ticked off adds its points as money
-- **Illustrated header**: a tidy room with a picture, a shelf and the laundry basket; the broom sweeps while chores are left, three stars twinkle once everything is done; the dark theme darkens the room
+- **Illustrated header**: the board of the day's chores, a box for each — ticked in green once done, red when overdue (eight at most, then a share of them) — next to a broom that sweeps while chores are left; the board is framed in red with overdue chores, in green with stars once everything is done; the piggy bank stands by it with pocket money; the dark theme darkens the room
 - **Mini card**: the chores done as a ring around the badge with the count inside, the state, and what is left today; its zoom button opens the full card in place
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
 
@@ -150,7 +150,7 @@ type: custom:chores-mini-card
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-sweeping.gif" alt="Sweeping animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-chores-card/main/screenshots/chores-sweeping-dark.gif" alt="Sweeping animation, dark" width="400"> |
 
-**All done animation**: three stars twinkle over the laundry basket once everything is done.
+**All done animation**: three stars twinkle around the board once everything is done.
 
 | Light | Dark |
 |---|---|
