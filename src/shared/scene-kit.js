@@ -79,22 +79,22 @@ export const tiled = (w, h, inner, x, y, ww, hh, e = "") => {
 
 // Wall and floor, by day and by night.
 export const WALLS = {
-  main: ["#ece6fb", "#262040", "#c08a5b", "#59402c"],
+  main: ["#e2f0f3", "#1f2c33", "#b4bec8", "#46505c"],
 };
 
-// The wall of any width: the scene stands on its right edge (x 456), its texture repeats to the left.
+// The tiled wall of any width: the scene stands on its right edge (x 456), the tiles repeat to the left.
 export const wallSvg = (k) => {
+  const w = k.wall;
   const skirting = k("#ffffff", "#59616f");
-  return band(0, 80.5, k.wall) + fadeSvg("M-1200 0H456V80H-1200Z", k("#6b5a48", "#000000"), 0, k(0.1, 0.22)) +
-    tiled(16, 80, rectSvg(4, 0, 8, 80, "#ffffff"), -1200, 0, 1656, 74, `opacity="${k(0.3, 0.028)}"`) +
+  const tiles = pathSvg("M0 8.5H18M0 17.5H18M4 8.5V17.5M13 0V8.5M13 17.5V18", "none", mixHex(w, k("#3f6c80", "#ffffff"), k(0.13, 0.06)), 0.8);
+  return band(0, 80.5, w) + fadeSvg("M-1200 0H456V80H-1200Z", k("#6b5a48", "#000000"), 0, k(0.1, 0.22)) + tiled(18, 18, tiles, -1200, 0, 1656, 74) +
     band(73.5, 7, skirting) + band(73.5, 1, mixHex(skirting, "#5b6778", 0.22)) + band(78.6, 1.4, mixHex(skirting, "#5b6778", 0.18));
 };
 
-// The 10 px of floor under it.
+// The 10 px of tiles under it.
 export const floorSvg = (k) => {
   const c = k.floor;
   const joint = mixHex(c, "#000000", 0.2);
-  const planks = pathSvg("M8 81v4.4M31 85.4v4.6", "none", joint, 0.9) + pathSvg("M18 83.2h11M38 87.6h8M0 87.6h1", "none", mixHex(c, "#000000", 0.09), 0.7);
-  return band(80, 10, c) + band(80, 1.3, mixHex(c, "#ffffff", k(0.25, 0.12))) + band(81.3, 0.8, joint) + tiled(46, 90, planks, -1200, 80, 1656, 10) +
-    band(85.2, 0.7, mixHex(c, "#000000", 0.13));
+  return band(80, 10, c) + tiled(24, 90, pathSvg("M12 80v10", "none", joint, 0.9), -1200, 80, 1656, 10) + band(80, 1.4, mixHex(c, "#ffffff", k(0.25, 0.12))) +
+    band(81.4, 0.8, joint);
 };

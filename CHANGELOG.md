@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 - 2026-12-24
+
+### Features
+
+- The header shows the laundry room of the other ha-* cards behind the board, with its tiled wall and floor.
+
 ## 1.3.0 - 2026-12-24
 
 ### Features

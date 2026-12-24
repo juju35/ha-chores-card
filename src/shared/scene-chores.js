@@ -31,7 +31,7 @@ const boxSvg = (k, look, x, y) => {
 export const choresScene = (k, { state, boxes, money, loop }) => {
   const busy = state === "left" || state === "overdue";
   const all = state === "done";
-  const room = decorSvg(k, "laundry", -22, undefined, [340, 38, 90, 44]);
+  const room = decorSvg(k, "laundry");
   const sweep = busy && loop ? `<animateTransform attributeName="transform" type="rotate" values="-5 250 -10;7 250 -10;-5 250 -10" dur="${loop}s" repeatCount="indefinite"/>` : "";
   const broom = `${shadowSvg(249, 13, k)}<g>${pathSvg("M249 8V56", "none", "#b98250", 3.4)}${pathSvg("M241 55h16l5 24q-13 4 -26 0Z", "#f0c04a")}${rectSvg(240.5, 52, 17, 5, k("#8e6bd6", "#9b7bff"), 1.5)}${pathSvg("M243.500 60l-3 17M249 60v18M254.500 60l3 17", "none", "#c99a35", 1)}${sweep}</g>`;
   const edge = state === "overdue" ? CH_RED : all ? CH_GREEN : k("#8e6bd6", "#9b7bff");
