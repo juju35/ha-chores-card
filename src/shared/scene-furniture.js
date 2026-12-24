@@ -1,44 +1,75 @@
 // ---------------------------------------------------------------------------
 // The furniture of the room, kept quiet behind the subject
 // ---------------------------------------------------------------------------
-import { fadedIn, muted, nextId } from "./scene-kit.js";
+import { fadedIn, muted } from "./scene-kit.js";
 
-// The furniture of each place, 230 × 80 (x 200 to 430): `{day|night}` where the two differ. Drawn in full colour here,
-// muted towards the wall by decorSvg().
+// Its drawing: `{day|night}` where the two differ. In full colour here, muted towards the wall by decorSvg(). The same
+// rooms are drawn by the other ha-* cards.
 export const DECOR_PARTS = {
-  laundry: `<rect x="224" y="40" width="31" height="40" fill="{#edf1f5|#95a0af}" rx="2.5" stroke="#b3bfca"/>
-    <rect x="227" y="43" width="11" height="4" fill="#24303d" rx="1"/>
-    <circle cx="249" cy="45" r="1.7" fill="#8b98a8"/>
-    <circle cx="239.5" cy="63" r="10.5" fill="{#eef2f6|#c4cdd8}" stroke="#9fabb7" stroke-width="1.4"/>
-    <circle cx="239.5" cy="63" r="7.5" fill="#24405f"/>
-    <path d="M232 64q4 -3 7.5 0t7.5 0a7.5 7.5 0 0 1 -15 0Z" fill="#58c1ff"/>
-    <rect x="258" y="40" width="31" height="40" fill="{#edf1f5|#95a0af}" rx="2.5" stroke="#b3bfca"/>
-    <rect x="261" y="43" width="11" height="4" fill="#24303d" rx="1"/>
-    <circle cx="283" cy="45" r="1.7" fill="#8b98a8"/>
-    <circle cx="273.5" cy="63" r="10.5" fill="{#eef2f6|#c4cdd8}" stroke="#9fabb7" stroke-width="1.4"/>
-    <circle cx="273.5" cy="63" r="7.5" fill="#24405f"/>
-    <path d="M266 64q4 -3 7.5 0t7.5 0a7.5 7.5 0 0 1 -15 0Z" fill="#ffb36b"/>
-    <rect x="222" y="22" width="70" height="3" fill="{#c99a68|#7a5a40}" rx="1"/>
-    <rect x="228" y="10" width="9" height="12" fill="#3fb8e8" rx="2"/>
-    <rect x="230.5" y="7" width="4" height="3" fill="#fff" rx="0.8"/>
-    <rect x="240" y="10" width="9" height="12" fill="#ff7a90" rx="2"/>
-    <rect x="242.5" y="7" width="4" height="3" fill="#fff" rx="0.8"/>
-    <rect x="252" y="10" width="9" height="12" fill="#ffc531" rx="2"/>
-    <rect x="254.5" y="7" width="4" height="3" fill="#fff" rx="0.8"/>
-    <rect x="268" y="14" width="20" height="8" fill="#8fd0b0" rx="2"/>
-    <path d="M296 62h28l-3 18h-22Z" fill="{#c99a68|#7a5a40}"/>
-    <path d="M298 68h24M299 74h22" stroke="{#a57a4e|#5b4130}" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M298 62q2 -8 9 -5q4 -5 9 0q6 -1 6 5Z" fill="#fff"/>`,
+  laundry: `<g transform="translate(-798 0)">
+    <rect x="1016" y="16" width="130" height="3" rx="1" fill="{#a48764|#5e4c3b}"/>
+    <rect x="1026" y="2" width="12" height="14" rx="2" fill="{#2459bd|#79a6f6}" opacity="0.8"/>
+    <rect x="1044" y="5" width="10" height="11" rx="2" fill="{#1d7f46|#4cc57f}" opacity="0.8"/>
+    <rect x="1060" y="4" width="14" height="12" rx="2" fill="{#65b1bf|#376f79}"/>
+    <g transform="translate(1021 23) scale(0.62)">
+    <g>
+    <path d="M10 90h9M61 90h9" stroke="{#8b95a5|#7a849a}" stroke-width="4"/>
+    <rect x="4" y="2" width="72" height="87" rx="8" fill="{#e6e5e1|#42495a}" stroke="{#8b95a5|#7a849a}" stroke-width="1.4"/>
+    <path d="M5 21H75" stroke="{#8b95a5|#7a849a}"/>
+    <path d="M12 12h14" stroke="{#8b95a5|#7a849a}" stroke-width="3" stroke-linecap="round"/>
+    <rect x="32" y="8" width="19" height="8" rx="2" fill="#1d2632"/>
+    <rect x="35" y="10.8" width="9" height="2.4" rx="1.2" fill="{#8b95a5|#7a849a}"/>
+    <circle cx="64" cy="12" r="5" fill="{#d8dadc|#cccfd3}" stroke="{#8b95a5|#7a849a}"/>
+    <circle cx="40" cy="55" r="25" fill="{#8b93a1|#798295}"/>
+    <circle cx="40" cy="55" r="21" fill="{#d8dadc|#cccfd3}"/>
+    <g>
+    <circle cx="40" cy="55" r="17" fill="#2f7fcf"/>
+    <path d="M14 58q6.5 -4 13 0t13 0 13 0 13 0V80H14Z" fill="#7fd0ff" opacity=".6"/>
+    <g>
+    <circle cx="33" cy="61" r="5.5" fill="#ff8a65"/>
+    <circle cx="46" cy="63" r="4.5" fill="#fff59d"/>
+    <circle cx="41" cy="47" r="3.5" fill="#fff" opacity=".6"/>
+    <circle cx="31" cy="50" r="3" fill="#80cbc4"/></g>
+    <g fill="#fff">
+    <circle cx="34" cy="62" r="2"/>
+    <circle cx="44" cy="64" r="1.6"/>
+    <circle cx="39" cy="60" r="1.4"/></g></g>
+    <path d="M28 44a16 16 0 0 1 12 -6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    <rect x="62.5" y="50" width="3" height="10" rx="1.5" fill="{#8b95a5|#7a849a}"/></g></g>
+    <g transform="translate(1085 23) scale(0.62)">
+    <g>
+    <path d="M10 90h9M61 90h9" stroke="{#8b95a5|#7a849a}" stroke-width="4"/>
+    <rect x="4" y="2" width="72" height="87" rx="8" fill="{#e6e5e1|#42495a}" stroke="{#8b95a5|#7a849a}" stroke-width="1.4"/>
+    <path d="M5 21H75" stroke="{#8b95a5|#7a849a}"/>
+    <circle cx="16" cy="12" r="5" fill="{#d8dadc|#cccfd3}" stroke="{#8b95a5|#7a849a}"/>
+    <rect x="30" y="8" width="19" height="8" rx="2" fill="#1d2632"/>
+    <rect x="33" y="10.8" width="10" height="2.4" rx="1.2" fill="{#8b95a5|#7a849a}"/>
+    <path d="M58 12h.1M65 12h.1" stroke="{#8b95a5|#7a849a}" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="40" cy="55" r="25" fill="{#8b93a1|#798295}"/>
+    <circle cx="40" cy="55" r="21" fill="{#d8dadc|#cccfd3}"/>
+    <g>
+    <circle cx="40" cy="55" r="17" fill="#e07f24"/>
+    <g>
+    <rect x="28" y="56" width="12" height="7" rx="3.5" fill="#ffccbc" transform="rotate(-18 34 59)"/>
+    <rect x="40" y="58" width="11" height="6" rx="3" fill="#fff59d" transform="rotate(14 45 61)"/>
+    <rect x="34" y="46" width="10" height="6" rx="3" fill="#80cbc4" transform="rotate(8 39 49)"/></g>
+    <g fill="none" stroke="#fff3e0" stroke-width="2.2" stroke-linecap="round">
+    <path d="M33 68q-3 -4 0 -8t0 -8"/>
+    <path d="M40 68q-3 -4 0 -8t0 -8"/>
+    <path d="M47 68q-3 -4 0 -8t0 -8"/></g></g>
+    <path d="M28 44a16 16 0 0 1 12 -6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    <rect x="62.5" y="50" width="3" height="10" rx="1.5" fill="{#8b95a5|#7a849a}"/>
+    <path d="M28 84h24" stroke="{#8b95a5|#7a849a}" stroke-width="2.4" stroke-linecap="round"/></g></g>
+    <path d="M1162 56 H1206 L1200 78 H1168Z" fill="{#a48764|#5e4c3b}" opacity="0.8"/>
+    <path d="M1166 60 H1202 M1168 66 H1200 M1170 72 H1198" stroke="{#e4e8ee|#1f232b}" stroke-width="1"/>
+    <path d="M1168 56 q6 -8 14 -2 q6 -6 16 0" fill="{#65b1bf|#376f79}"/>
+    <path d="M1222 78 L1244 34 L1266 78 M1210 78 L1244 34 L1278 78 M1226 44 H1262" stroke="{#8b95a5|#7a849a}" stroke-width="1.8" fill="none"/>
+    <rect x="1230" y="44" width="10" height="16" rx="1" fill="{#6b3fc0|#a98bf0}" opacity="0.6"/>
+    <rect x="1244" y="44" width="14" height="12" rx="1" fill="{#9a5a00|#f0a43a}" opacity="0.6"/></g>`,
 };
 
-// The furniture of a place, muted, fading in after the text (`fade`), with a clearing behind the subject (`clear`:
-// x, y and the two radii).
-export const decorSvg = (k, name, dx = 0, m = undefined, clear = [344, 36, 82, 38], fade = true) => {
+// The furniture of a room, muted, fading in after the text.
+export const decorSvg = (k, name) => {
   const parts = DECOR_PARTS[name].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, k("$1", "$2"));
-  let g = `<g transform="translate(${dx} 0)">${muted(k, parts, m ?? undefined)}</g>`;
-  if (fade) g = fadedIn(g);
-  if (!clear) return g;
-  const id = nextId();
-  const [x, y, rx, ry] = clear;
-  return `${g}<radialGradient id="${id}"><stop offset="0" stop-color="${k.wall}" stop-opacity=".95"/><stop offset=".62" stop-color="${k.wall}" stop-opacity=".8"/><stop offset="1" stop-color="${k.wall}" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>`;
+  return fadedIn(muted(k, parts, k(0.34, 0.38)));
 };
