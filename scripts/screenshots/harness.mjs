@@ -119,7 +119,7 @@ export const openServedPage = async (browser, { theme, width, icons = {}, script
 // Creates the card in the page, with `open` (a selector, or several) clicked once rendered.
 export const mountCard = (page, { tag, hass, config, dark = false, open = null }) =>
   page.evaluate(
-    ({ tag, hass, config, dark, open }) => {
+    async ({ tag, hass, config, dark, open }) => {
       const el = document.createElement(tag);
       el.setConfig({ type: `custom:${tag}`, ...config });
       el.hass = {
@@ -130,6 +130,8 @@ export const mountCard = (page, { tag, hass, config, dark = false, open = null }
         ...(window.__ws ? { callWS: window.__ws } : {}),
       };
       document.getElementById("root").appendChild(el);
+      // <ha-card> renders its slot in a microtask: a field of the popup only takes the focus after it.
+      await null;
       // A mouse click (detail 1), not a keyboard one: no focus ring left in the shot.
       for (const s of [].concat(open || [])) el.shadowRoot.querySelector(s).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
     },
