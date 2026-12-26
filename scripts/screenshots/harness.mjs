@@ -38,9 +38,14 @@ const COMMON = {
 const haElements = (icons) => `
 const ICONS = ${JSON.stringify(icons)};
 customElements.define("ha-card", class extends HTMLElement {
-  constructor() {
-    super();
-    this.attachShadow({ mode: "open" }).innerHTML =
+  // Like Home Assistant's (Lit): its slot comes in a microtask, so that a layout forced before it finds no content.
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    this.attachShadow({ mode: "open" });
+    queueMicrotask(() => this._draw());
+  }
+  _draw() {
+    this.shadowRoot.innerHTML =
       // Like Home Assistant's <ha-card>: the --ha-card-* variables win (the overviews' panel sets them for the room
       // cards it unfolds: no border, no background), the theme's colours otherwise.
       "<style>:host{display:block;background:var(--ha-card-background,var(--card-background-color));" +
@@ -114,7 +119,7 @@ export const openServedPage = async (browser, { theme, width, icons = {}, script
 // Creates the card in the page, with `open` (a selector, or several) clicked once rendered.
 export const mountCard = (page, { tag, hass, config, dark = false, open = null }) =>
   page.evaluate(
-    ({ tag, hass, config, dark, open }) => {
+    async ({ tag, hass, config, dark, open }) => {
       const el = document.createElement(tag);
       el.setConfig({ type: `custom:${tag}`, ...config });
       el.hass = {
@@ -125,6 +130,8 @@ export const mountCard = (page, { tag, hass, config, dark = false, open = null }
         ...(window.__ws ? { callWS: window.__ws } : {}),
       };
       document.getElementById("root").appendChild(el);
+      // <ha-card> renders its slot in a microtask: a field of the popup only takes the focus after it.
+      await null;
       // A mouse click (detail 1), not a keyboard one: no focus ring left in the shot.
       for (const s of [].concat(open || [])) el.shadowRoot.querySelector(s).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
     },
