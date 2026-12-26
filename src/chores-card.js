@@ -808,8 +808,7 @@ class ChoresMiniCard extends rcMini(
       this._bindMoney(this.shadowRoot);
       return;
     }
-    this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${m.state} bn${this._hass.themes?.darkMode ? " dk" : ""}">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", badge)}${this._moneyLines(m)}</ha-card>`;
+    this._fill(`lvl-${m.state} bn${this._hass.themes?.darkMode ? " dk" : ""}`, `${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", badge)}${this._moneyLines(m)}`);
     if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
     this._bindMoney(this.shadowRoot);
     this._fitPill();
