@@ -512,8 +512,8 @@ class ChoresCard extends RcCard {
       return v && ok ? v : null;
     };
     after();
-    amount.addEventListener("input", after);
-    form.addEventListener("submit", async (ev) => {
+    rcOn(amount, "input", after);
+    rcOn(form, "submit", async (ev) => {
       ev.preventDefault();
       const v = after();
       if (!v) return;
@@ -521,9 +521,9 @@ class ChoresCard extends RcCard {
       this._closeMoney();
       await this._move(p.money, sign * v, reason);
     });
-    form.querySelector(".cancel").addEventListener("click", () => this._closeMoney());
-    dlg.addEventListener("click", (ev) => ev.target === dlg && this._closeMoney());
-    dlg.addEventListener("keydown", (ev) => {
+    rcOn(form.querySelector(".cancel"), "click", () => this._closeMoney());
+    rcOn(dlg, "click", (ev) => ev.target === dlg && this._closeMoney());
+    rcOn(dlg, "keydown", (ev) => {
       if (ev.key !== "Escape") return;
       ev.stopPropagation();
       this._closeMoney();
@@ -536,15 +536,15 @@ class ChoresCard extends RcCard {
   _bindMoney(root) {
     // A tap on a jar shows the person's movements; on the one shown already, the balance's details.
     for (const b of root.querySelectorAll(".mk") || [])
-      b.addEventListener("click", () => {
+      rcOn(b, "click", () => {
         if (this._filter === b.dataset.p) return rcMoreInfo(this, b.dataset.id);
         this._filter = b.dataset.p;
         this._sig = null;
         this._render();
       });
-    for (const b of root.querySelectorAll(".mline") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
+    for (const b of root.querySelectorAll(".mline") || []) rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
     for (const b of root.querySelectorAll(".mbtn") || [])
-      b.addEventListener("click", () => {
+      rcOn(b, "click", () => {
         const p = this._holder(this._items);
         if (p) this._openMoney(p, Number(b.dataset.sign));
       });
@@ -580,17 +580,17 @@ class ChoresCard extends RcCard {
 
   _bindAfter(root) {
     for (const b of root.querySelectorAll(".row") || [])
-      b.addEventListener("click", () => {
+      rcOn(b, "click", () => {
         const x = this._items.chores.find((y) => y.key === b.dataset.k);
         if (x) this._toggle(x);
       });
     for (const b of root.querySelectorAll(".fc") || [])
-      b.addEventListener("click", () => {
+      rcOn(b, "click", () => {
         this._filter = b.dataset.p || null;
         this._sig = null;
         this._render();
       });
-    for (const b of root.querySelectorAll(".kp") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
+    for (const b of root.querySelectorAll(".kp") || []) rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
     this._bindMoney(root);
   }
 
