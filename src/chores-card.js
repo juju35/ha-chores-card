@@ -303,8 +303,7 @@ class ChoresCard extends RcCard {
     const todayDone = todays.filter((x) => x.done).length;
     const todayAll = todays.length;
     const today = `<div class="box"><div class="bh"><span>${rcEsc(this._t("today"))}</span>${todayAll ? `<span>${rcEsc(this._t("done_of", { d: todayDone, t: todayAll }))}</span>` : ""}</div>${m.today.length ? m.today.map((x) => this._row(m, x)).join("") : `<div class="none">${rcEsc(this._t("empty"))}</div>`}</div>`;
-    this._paint(m.state, head + this._filters(m) + late + today + this._points(m) + this._moneyBox(m), "", this._hass.themes?.darkMode ? " dk" : "");
-    this._fitPill();
+    if (this._paint(m.state, head + this._filters(m) + late + today + this._points(m) + this._moneyBox(m), "", this._hass.themes?.darkMode ? " dk" : "")) this._fitPill();
   }
 
   // ── Pocket money (shared/money.js) ──
@@ -569,10 +568,9 @@ class ChoresCard extends RcCard {
   }
 
   _bindAfter(root) {
-    const m = this._items;
     for (const b of root.querySelectorAll(".row") || [])
       b.addEventListener("click", () => {
-        const x = m.chores.find((y) => y.key === b.dataset.k);
+        const x = this._items.chores.find((y) => y.key === b.dataset.k);
         if (x) this._toggle(x);
       });
     for (const b of root.querySelectorAll(".fc") || [])
@@ -803,12 +801,10 @@ class ChoresMiniCard extends rcMini(
     const c = this._config;
     // `illustration: false`: the plain mini card, like the full card's plain header, the ring and the count as its badge.
     if (c.illustration === false) {
-      this._paintMini({ level: m.state, icon: "mdi:broom", status: this._status(m), chips, cls: this._hass.themes?.darkMode ? " dk" : "", badge });
-      this.shadowRoot.querySelector("ha-card")?.insertAdjacentHTML?.("beforeend", this._moneyLines(m));
-      this._bindMoney(this.shadowRoot);
+      if (this._paintMini({ level: m.state, icon: "mdi:broom", status: this._status(m), chips, cls: this._hass.themes?.darkMode ? " dk" : "", badge, after: this._moneyLines(m) })) this._bindMoney(this.shadowRoot);
       return;
     }
-    this._fill(`lvl-${m.state} bn${this._hass.themes?.darkMode ? " dk" : ""}`, `${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", badge)}${this._moneyLines(m)}`);
+    if (!this._fill(`lvl-${m.state} bn${this._hass.themes?.darkMode ? " dk" : ""}`, `${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", badge)}${this._moneyLines(m)}`)) return;
     if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
     this._bindMoney(this.shadowRoot);
     this._fitPill();
