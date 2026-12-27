@@ -65,14 +65,14 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       this._addZoom();
     }
 
-    _paintMini({ level, icon, status, chips, cls = "", allOff = false, badge = "" }) {
+    _paintMini({ level, icon, status, chips, cls = "", allOff = false, badge = "", after = "" }) {
       const c = this._config;
       const nav = c.navigation_path;
       // With `allOff` the status is the "turn everything off" button, like the full card's pill.
       const st = allOff
         ? `<button class="st action" title="${rcEsc(this._t("turn_all_off"))}"><ha-icon icon="mdi:power"></ha-icon><span class="pt">${rcEsc(status)}</span></button>`
         : `<span class="st" title="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></span>`;
-      this._fill(
+      const drawn = this._fill(
         `lvl-${level}${cls}`,
         `<div class="mini">
             <div class="badge" title="${rcEsc(status)}">${badge || `<ha-icon icon="${rcEsc(icon)}"></ha-icon>`}</div>
@@ -83,13 +83,15 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
               </div>
               <div class="rs">${chips}</div>
             </div>
-          </div>`,
+          </div>${after}`,
       );
+      if (!drawn) return false;
       const root = this.shadowRoot;
       if (nav) rcBindNav(root.querySelector(".head"), nav);
       root.querySelector(".st.action")?.addEventListener("click", (ev) => this._allOff(ev));
       // A chip with no entity to open is plain text.
       for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+      return true;
     }
 
     // Zoom button at the end of the header, top right in both views, added once per render.
